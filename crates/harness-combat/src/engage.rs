@@ -55,6 +55,7 @@ mod tests {
                 auto_attack: true,
                 sitting: false,
                 held: false,
+                standing_on: None,
                 player_class: "Warrior".into(),
                 player_level: 1,
             },
@@ -70,6 +71,7 @@ mod tests {
             tick: 0,
             verb_results: vec![],
             call_replies: vec![],
+            surfaces: vec![],
         }
     }
 

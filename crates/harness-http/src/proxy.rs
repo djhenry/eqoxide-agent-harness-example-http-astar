@@ -263,6 +263,37 @@ mod tests {
     }
 
     #[test]
+    fn the_rez_routes_reach_the_rez_ops() {
+        use eqoxide_agent_protocol::op::InteractRez;
+        assert_eq!(
+            op(Method::GET, "/v1/observe/rez_offer", "").unwrap(),
+            Op::ObserveRezOffer
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/observe/rez_offer", "").unwrap_err().0,
+            StatusCode::METHOD_NOT_ALLOWED
+        );
+        for (body, accept) in [(r#"{"accept":true}"#, true), (r#"{"accept":false}"#, false)] {
+            assert_eq!(
+                op(Method::POST, "/v1/interact/rez", body).unwrap(),
+                Op::InteractRez(InteractRez { accept })
+            );
+        }
+        // a rez answer needs an explicit `accept`, so nothing is declined by omission
+        assert_eq!(
+            op(Method::POST, "/v1/interact/rez", "").unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            op(Method::GET, "/v1/events/rez", "").unwrap(),
+            Op::EventsRead(EventsRead {
+                category: Some(EventCategory::Rez),
+                ..EventsRead::default()
+            })
+        );
+    }
+
+    #[test]
     fn query_parameters_are_typed_by_the_op() {
         assert_eq!(
             op(Method::GET, "/v1/observe/messages?kind=npc", "").unwrap(),
