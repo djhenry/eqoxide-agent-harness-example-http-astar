@@ -188,7 +188,7 @@ dependencies = [
 [[package]]
 name = "eqoxide-agent-protocol"
 version = "0.1.0"
-source = "git+https://github.com/djhenry/eqoxide.git?rev=086a5d3d9d8f001bc82b29de5995f31360826db3#086a5d3d9d8f001bc82b29de5995f31360826db3"
+source = "git+https://github.com/djhenry/eqoxide.git?rev=8e6475a7f32fd184f1364294cdd77baed538e066#8e6475a7f32fd184f1364294cdd77baed538e066"
 dependencies = [
  "serde",
  "serde_json",
@@ -198,7 +198,7 @@ dependencies = [
 [[package]]
 name = "eqoxide-assets"
 version = "0.1.0"
-source = "git+https://github.com/djhenry/eqoxide.git?rev=086a5d3d9d8f001bc82b29de5995f31360826db3#086a5d3d9d8f001bc82b29de5995f31360826db3"
+source = "git+https://github.com/djhenry/eqoxide.git?rev=8e6475a7f32fd184f1364294cdd77baed538e066#8e6475a7f32fd184f1364294cdd77baed538e066"
 dependencies = [
  "anyhow",
  "crc32fast",
@@ -214,10 +214,11 @@ dependencies = [
 [[package]]
 name = "eqoxide-core"
 version = "0.1.0"
-source = "git+https://github.com/djhenry/eqoxide.git?rev=086a5d3d9d8f001bc82b29de5995f31360826db3#086a5d3d9d8f001bc82b29de5995f31360826db3"
+source = "git+https://github.com/djhenry/eqoxide.git?rev=8e6475a7f32fd184f1364294cdd77baed538e066#8e6475a7f32fd184f1364294cdd77baed538e066"
 dependencies = [
  "dirs 5.0.1",
  "serde",
+ "serde_json",
  "serde_yaml",
  "shellexpand",
  "tracing",
@@ -226,7 +227,7 @@ dependencies = [
 [[package]]
 name = "eqoxide-zone-geometry"
 version = "0.1.0"
-source = "git+https://github.com/djhenry/eqoxide.git?rev=086a5d3d9d8f001bc82b29de5995f31360826db3#086a5d3d9d8f001bc82b29de5995f31360826db3"
+source = "git+https://github.com/djhenry/eqoxide.git?rev=8e6475a7f32fd184f1364294cdd77baed538e066#8e6475a7f32fd184f1364294cdd77baed538e066"
 dependencies = [
  "eqoxide-assets",
  "eqoxide-core",
