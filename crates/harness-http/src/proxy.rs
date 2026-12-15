@@ -294,6 +294,58 @@ mod tests {
     }
 
     #[test]
+    fn the_ability_social_and_tradeskill_routes_reach_their_ops() {
+        use eqoxide_agent_protocol::op::{
+            ChatEmote, CombatAbility, CombatAssist, SocialPresence, SocialRandom, TradeskillCombine,
+        };
+        assert_eq!(
+            op(Method::POST, "/v1/combat/ability", r#"{"ability":"bind_wound","target":7}"#).unwrap(),
+            Op::CombatAbility(CombatAbility { ability: "bind_wound".into(), target: Some(7) })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/combat/ability", r#"{"ability":"hide"}"#).unwrap(),
+            Op::CombatAbility(CombatAbility { ability: "hide".into(), target: None })
+        );
+        // an ability is named, never defaulted
+        assert_eq!(
+            op(Method::POST, "/v1/combat/ability", "").unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/combat/assist", r#"{"target":12}"#).unwrap(),
+            Op::CombatAssist(CombatAssist { target: Some(12) })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/social/random", r#"{"low":1,"high":20}"#).unwrap(),
+            Op::SocialRandom(SocialRandom { low: Some(1), high: Some(20) })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/chat/emote", r#"{"text":"waves"}"#).unwrap(),
+            Op::ChatEmote(ChatEmote { text: "waves".into() })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/social/presence", r#"{"afk":true,"anon":"anon"}"#).unwrap(),
+            Op::SocialPresence(SocialPresence { afk: Some(true), anon: Some("anon".into()) })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/tradeskill/combine", r#"{"slot":24}"#).unwrap(),
+            Op::TradeskillCombine(TradeskillCombine { slot: 24 })
+        );
+        // a combine names its container, so nothing is combined by omission
+        assert_eq!(
+            op(Method::POST, "/v1/tradeskill/combine", "").unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            op(Method::GET, "/v1/events/tradeskill", "").unwrap(),
+            Op::EventsRead(EventsRead {
+                category: Some(EventCategory::Tradeskill),
+                ..EventsRead::default()
+            })
+        );
+    }
+
+    #[test]
     fn query_parameters_are_typed_by_the_op() {
         assert_eq!(
             op(Method::GET, "/v1/observe/messages?kind=npc", "").unwrap(),
