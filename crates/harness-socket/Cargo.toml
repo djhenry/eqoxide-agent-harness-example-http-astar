@@ -10,5 +10,5 @@ path = "src/lib.rs"
 [dependencies]
 # Zero-eqoxide-internal-dependency wire types (eqoxide's own docs/agent-api.md: "zero dependency on
 # any other eqoxide crate") — this is the one crate in this workspace that talks to eqoxide at all.
-eqoxide-agent-protocol = { git = "https://github.com/djhenry/eqoxide.git", rev = "6b6c039188370c854f9a92bac9bb84ab73468d67" }
+eqoxide-agent-protocol = { git = "https://github.com/djhenry/eqoxide.git", rev = "93cbb417f4b1926782fdb89b423e4878adab3253" }
 serde_json = "1"
