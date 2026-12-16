@@ -302,12 +302,23 @@ mod tests {
             ChatEmote, CombatAbility, CombatAssist, SocialPresence, SocialRandom, TradeskillCombine,
         };
         assert_eq!(
-            op(Method::POST, "/v1/combat/ability", r#"{"ability":"bind_wound","target":7}"#).unwrap(),
-            Op::CombatAbility(CombatAbility { ability: "bind_wound".into(), target: Some(7) })
+            op(
+                Method::POST,
+                "/v1/combat/ability",
+                r#"{"ability":"bind_wound","target":7}"#
+            )
+            .unwrap(),
+            Op::CombatAbility(CombatAbility {
+                ability: "bind_wound".into(),
+                target: Some(7)
+            })
         );
         assert_eq!(
             op(Method::POST, "/v1/combat/ability", r#"{"ability":"hide"}"#).unwrap(),
-            Op::CombatAbility(CombatAbility { ability: "hide".into(), target: None })
+            Op::CombatAbility(CombatAbility {
+                ability: "hide".into(),
+                target: None
+            })
         );
         // an ability is named, never defaulted
         assert_eq!(
@@ -320,15 +331,28 @@ mod tests {
         );
         assert_eq!(
             op(Method::POST, "/v1/social/random", r#"{"low":1,"high":20}"#).unwrap(),
-            Op::SocialRandom(SocialRandom { low: Some(1), high: Some(20) })
+            Op::SocialRandom(SocialRandom {
+                low: Some(1),
+                high: Some(20)
+            })
         );
         assert_eq!(
             op(Method::POST, "/v1/chat/emote", r#"{"text":"waves"}"#).unwrap(),
-            Op::ChatEmote(ChatEmote { text: "waves".into() })
+            Op::ChatEmote(ChatEmote {
+                text: "waves".into()
+            })
         );
         assert_eq!(
-            op(Method::POST, "/v1/social/presence", r#"{"afk":true,"anon":"anon"}"#).unwrap(),
-            Op::SocialPresence(SocialPresence { afk: Some(true), anon: Some("anon".into()) })
+            op(
+                Method::POST,
+                "/v1/social/presence",
+                r#"{"afk":true,"anon":"anon"}"#
+            )
+            .unwrap(),
+            Op::SocialPresence(SocialPresence {
+                afk: Some(true),
+                anon: Some("anon".into())
+            })
         );
         assert_eq!(
             op(Method::POST, "/v1/tradeskill/combine", r#"{"slot":24}"#).unwrap(),
@@ -336,7 +360,9 @@ mod tests {
         );
         // a combine names its container, so nothing is combined by omission
         assert_eq!(
-            op(Method::POST, "/v1/tradeskill/combine", "").unwrap_err().0,
+            op(Method::POST, "/v1/tradeskill/combine", "")
+                .unwrap_err()
+                .0,
             StatusCode::BAD_REQUEST
         );
         assert_eq!(
@@ -352,7 +378,10 @@ mod tests {
     fn the_raid_hotbar_consent_and_duel_routes_reach_their_ops() {
         use eqoxide_agent_protocol::op::{DuelRequest, HotAction, HotbarSet, HotbarSlot, Named};
         let named = |n: &str| Named { name: n.into() };
-        assert_eq!(op(Method::GET, "/v1/raid/roster", "").unwrap(), Op::RaidRoster);
+        assert_eq!(
+            op(Method::GET, "/v1/raid/roster", "").unwrap(),
+            Op::RaidRoster
+        );
         assert_eq!(
             op(Method::POST, "/v1/raid/roster", "").unwrap_err().0,
             StatusCode::METHOD_NOT_ALLOWED
@@ -361,8 +390,14 @@ mod tests {
             op(Method::POST, "/v1/raid/invite", r#"{"name":"Ann"}"#).unwrap(),
             Op::RaidInvite(named("Ann"))
         );
-        assert_eq!(op(Method::POST, "/v1/raid/accept", "").unwrap(), Op::RaidAccept);
-        assert_eq!(op(Method::POST, "/v1/raid/leave", "").unwrap(), Op::RaidLeave);
+        assert_eq!(
+            op(Method::POST, "/v1/raid/accept", "").unwrap(),
+            Op::RaidAccept
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/raid/leave", "").unwrap(),
+            Op::RaidLeave
+        );
         assert_eq!(
             op(Method::POST, "/v1/raid/makeleader", r#"{"name":"Ann"}"#).unwrap(),
             Op::RaidMakeLeader(named("Ann"))
@@ -372,7 +407,10 @@ mod tests {
             op(Method::POST, "/v1/raid/invite", "").unwrap_err().0,
             StatusCode::BAD_REQUEST
         );
-        assert_eq!(op(Method::GET, "/v1/hotbar/list", "").unwrap(), Op::HotbarList);
+        assert_eq!(
+            op(Method::GET, "/v1/hotbar/list", "").unwrap(),
+            Op::HotbarList
+        );
         assert_eq!(
             op(
                 Method::POST,
@@ -407,13 +445,22 @@ mod tests {
             op(Method::POST, "/v1/consent/deny", r#"{"name":"Ann"}"#).unwrap(),
             Op::ConsentDeny(named("Ann"))
         );
-        assert_eq!(op(Method::GET, "/v1/duel/status", "").unwrap(), Op::DuelStatus);
+        assert_eq!(
+            op(Method::GET, "/v1/duel/status", "").unwrap(),
+            Op::DuelStatus
+        );
         assert_eq!(
             op(Method::POST, "/v1/duel/request", r#"{"id":9}"#).unwrap(),
             Op::DuelRequest(DuelRequest { id: 9 })
         );
-        assert_eq!(op(Method::POST, "/v1/duel/accept", "").unwrap(), Op::DuelAccept);
-        assert_eq!(op(Method::POST, "/v1/duel/decline", "").unwrap(), Op::DuelDecline);
+        assert_eq!(
+            op(Method::POST, "/v1/duel/accept", "").unwrap(),
+            Op::DuelAccept
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/duel/decline", "").unwrap(),
+            Op::DuelDecline
+        );
         for (path, category) in [
             ("raid", EventCategory::Raid),
             ("consent", EventCategory::Consent),
@@ -422,7 +469,10 @@ mod tests {
         ] {
             assert_eq!(
                 op(Method::GET, &format!("/v1/events/{path}"), "").unwrap(),
-                Op::EventsRead(EventsRead { category: Some(category), ..EventsRead::default() })
+                Op::EventsRead(EventsRead {
+                    category: Some(category),
+                    ..EventsRead::default()
+                })
             );
         }
     }
@@ -432,7 +482,10 @@ mod tests {
         use eqoxide_agent_protocol::op::{
             CombatDeleteSpell, CombatSwapSpell, InteractInspect, InteractPickup,
         };
-        assert_eq!(op(Method::GET, "/v1/observe/ground", "").unwrap(), Op::ObserveGround);
+        assert_eq!(
+            op(Method::GET, "/v1/observe/ground", "").unwrap(),
+            Op::ObserveGround
+        );
         assert_eq!(
             op(Method::POST, "/v1/interact/pickup", r#"{"id":31}"#).unwrap(),
             Op::InteractPickup(InteractPickup { id: 31 })
@@ -441,23 +494,45 @@ mod tests {
             op(Method::POST, "/v1/interact/pickup", "").unwrap_err().0,
             StatusCode::BAD_REQUEST
         );
-        assert_eq!(op(Method::POST, "/v1/interact/drop", "").unwrap(), Op::InteractDrop);
+        assert_eq!(
+            op(Method::POST, "/v1/interact/drop", "").unwrap(),
+            Op::InteractDrop
+        );
         assert_eq!(
             op(Method::POST, "/v1/interact/inspect", r#"{"id":9}"#).unwrap(),
             Op::InteractInspect(InteractInspect { id: 9 })
         );
-        assert_eq!(op(Method::GET, "/v1/observe/inspect", "").unwrap(), Op::ObserveInspect);
         assert_eq!(
-            op(Method::POST, "/v1/combat/delete_spell", r#"{"slot":4,"confirm":true}"#).unwrap(),
-            Op::CombatDeleteSpell(CombatDeleteSpell { slot: 4, confirm: true })
+            op(Method::GET, "/v1/observe/inspect", "").unwrap(),
+            Op::ObserveInspect
+        );
+        assert_eq!(
+            op(
+                Method::POST,
+                "/v1/combat/delete_spell",
+                r#"{"slot":4,"confirm":true}"#
+            )
+            .unwrap(),
+            Op::CombatDeleteSpell(CombatDeleteSpell {
+                slot: 4,
+                confirm: true
+            })
         );
         // a delete is unconfirmed unless the caller says otherwise
         assert_eq!(
             op(Method::POST, "/v1/combat/delete_spell", r#"{"slot":4}"#).unwrap(),
-            Op::CombatDeleteSpell(CombatDeleteSpell { slot: 4, confirm: false })
+            Op::CombatDeleteSpell(CombatDeleteSpell {
+                slot: 4,
+                confirm: false
+            })
         );
         assert_eq!(
-            op(Method::POST, "/v1/combat/swap_spell", r#"{"from":1,"to":2}"#).unwrap(),
+            op(
+                Method::POST,
+                "/v1/combat/swap_spell",
+                r#"{"from":1,"to":2}"#
+            )
+            .unwrap(),
             Op::CombatSwapSpell(CombatSwapSpell { from: 1, to: 2 })
         );
         assert_eq!(
