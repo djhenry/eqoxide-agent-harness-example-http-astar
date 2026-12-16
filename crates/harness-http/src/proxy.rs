@@ -46,6 +46,9 @@ fn is_read(name: &str) -> bool {
         || matches!(
             name,
             "group.roster"
+                | "raid.roster"
+                | "hotbar.list"
+                | "duel.status"
                 | "guild.roster"
                 | "merchant.list"
                 | "quests.log"
@@ -342,6 +345,124 @@ mod tests {
                 category: Some(EventCategory::Tradeskill),
                 ..EventsRead::default()
             })
+        );
+    }
+
+    #[test]
+    fn the_raid_hotbar_consent_and_duel_routes_reach_their_ops() {
+        use eqoxide_agent_protocol::op::{DuelRequest, HotAction, HotbarSet, HotbarSlot, Named};
+        let named = |n: &str| Named { name: n.into() };
+        assert_eq!(op(Method::GET, "/v1/raid/roster", "").unwrap(), Op::RaidRoster);
+        assert_eq!(
+            op(Method::POST, "/v1/raid/roster", "").unwrap_err().0,
+            StatusCode::METHOD_NOT_ALLOWED
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/raid/invite", r#"{"name":"Ann"}"#).unwrap(),
+            Op::RaidInvite(named("Ann"))
+        );
+        assert_eq!(op(Method::POST, "/v1/raid/accept", "").unwrap(), Op::RaidAccept);
+        assert_eq!(op(Method::POST, "/v1/raid/leave", "").unwrap(), Op::RaidLeave);
+        assert_eq!(
+            op(Method::POST, "/v1/raid/makeleader", r#"{"name":"Ann"}"#).unwrap(),
+            Op::RaidMakeLeader(named("Ann"))
+        );
+        // an invite names who it is for
+        assert_eq!(
+            op(Method::POST, "/v1/raid/invite", "").unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(op(Method::GET, "/v1/hotbar/list", "").unwrap(), Op::HotbarList);
+        assert_eq!(
+            op(
+                Method::POST,
+                "/v1/hotbar/set",
+                r#"{"index":2,"label":"Heal","action":{"kind":"cast","gem":1}}"#
+            )
+            .unwrap(),
+            Op::HotbarSet(HotbarSet {
+                index: 2,
+                label: Some("Heal".into()),
+                action: HotAction::Cast { gem: 1 }
+            })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/hotbar/clear", r#"{"index":2}"#).unwrap(),
+            Op::HotbarClear(HotbarSlot { index: 2 })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/hotbar/press", r#"{"index":2}"#).unwrap(),
+            Op::HotbarPress(HotbarSlot { index: 2 })
+        );
+        // a button names which one, so nothing is pressed by omission
+        assert_eq!(
+            op(Method::POST, "/v1/hotbar/press", "").unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/consent/grant", r#"{"name":"Ann"}"#).unwrap(),
+            Op::ConsentGrant(named("Ann"))
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/consent/deny", r#"{"name":"Ann"}"#).unwrap(),
+            Op::ConsentDeny(named("Ann"))
+        );
+        assert_eq!(op(Method::GET, "/v1/duel/status", "").unwrap(), Op::DuelStatus);
+        assert_eq!(
+            op(Method::POST, "/v1/duel/request", r#"{"id":9}"#).unwrap(),
+            Op::DuelRequest(DuelRequest { id: 9 })
+        );
+        assert_eq!(op(Method::POST, "/v1/duel/accept", "").unwrap(), Op::DuelAccept);
+        assert_eq!(op(Method::POST, "/v1/duel/decline", "").unwrap(), Op::DuelDecline);
+        for (path, category) in [
+            ("raid", EventCategory::Raid),
+            ("consent", EventCategory::Consent),
+            ("duel", EventCategory::Duel),
+            ("ground", EventCategory::Ground),
+        ] {
+            assert_eq!(
+                op(Method::GET, &format!("/v1/events/{path}"), "").unwrap(),
+                Op::EventsRead(EventsRead { category: Some(category), ..EventsRead::default() })
+            );
+        }
+    }
+
+    #[test]
+    fn the_ground_inspect_spellbook_and_character_routes_reach_their_ops() {
+        use eqoxide_agent_protocol::op::{
+            CombatDeleteSpell, CombatSwapSpell, InteractInspect, InteractPickup,
+        };
+        assert_eq!(op(Method::GET, "/v1/observe/ground", "").unwrap(), Op::ObserveGround);
+        assert_eq!(
+            op(Method::POST, "/v1/interact/pickup", r#"{"id":31}"#).unwrap(),
+            Op::InteractPickup(InteractPickup { id: 31 })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/interact/pickup", "").unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(op(Method::POST, "/v1/interact/drop", "").unwrap(), Op::InteractDrop);
+        assert_eq!(
+            op(Method::POST, "/v1/interact/inspect", r#"{"id":9}"#).unwrap(),
+            Op::InteractInspect(InteractInspect { id: 9 })
+        );
+        assert_eq!(op(Method::GET, "/v1/observe/inspect", "").unwrap(), Op::ObserveInspect);
+        assert_eq!(
+            op(Method::POST, "/v1/combat/delete_spell", r#"{"slot":4,"confirm":true}"#).unwrap(),
+            Op::CombatDeleteSpell(CombatDeleteSpell { slot: 4, confirm: true })
+        );
+        // a delete is unconfirmed unless the caller says otherwise
+        assert_eq!(
+            op(Method::POST, "/v1/combat/delete_spell", r#"{"slot":4}"#).unwrap(),
+            Op::CombatDeleteSpell(CombatDeleteSpell { slot: 4, confirm: false })
+        );
+        assert_eq!(
+            op(Method::POST, "/v1/combat/swap_spell", r#"{"from":1,"to":2}"#).unwrap(),
+            Op::CombatSwapSpell(CombatSwapSpell { from: 1, to: 2 })
+        );
+        assert_eq!(
+            op(Method::GET, "/v1/observe/characters", "").unwrap(),
+            Op::ObserveCharacters
         );
     }
 
